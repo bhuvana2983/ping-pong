@@ -14,22 +14,38 @@ class Ball:
         self.velocity_x = random.choice([-5, 5])
         self.velocity_y = random.choice([-3, 3])
 
+        # MP3 files
+        self.paddle_hit_mp3 = "sounds/paddle_hit.mp3"
+        self.wall_bounce_mp3 = "sounds/wall_bounce.mp3"
+        self.score_mp3 = "sounds/score.mp3"
+
     def move(self):
         self.x += self.velocity_x
         self.y += self.velocity_y
 
+        # Top/bottom wall collision
         if self.y <= 0 or self.y + self.height >= self.screen_height:
             self.velocity_y *= -1
+            pygame.mixer.music.load(self.wall_bounce_mp3)
+            pygame.mixer.music.play()
 
     def check_collision(self, player, ai):
-        if self.rect().colliderect(player.rect()) or self.rect().colliderect(ai.rect()):
+        if self.rect().colliderect(player.rect()) and self.velocity_x < 0:
             self.velocity_x *= -1
+            pygame.mixer.music.load(self.paddle_hit_mp3)
+            pygame.mixer.music.play()
+        elif self.rect().colliderect(ai.rect()) and self.velocity_x > 0:
+            self.velocity_x *= -1
+            pygame.mixer.music.load(self.paddle_hit_mp3)
+            pygame.mixer.music.play()
 
     def reset(self):
         self.x = self.original_x
         self.y = self.original_y
         self.velocity_x *= -1
         self.velocity_y = random.choice([-3, 3])
+        pygame.mixer.music.load(self.score_mp3)
+        pygame.mixer.music.play()
 
     def rect(self):
         return pygame.Rect(self.x, self.y, self.width, self.height)
